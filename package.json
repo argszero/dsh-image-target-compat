@@ -1,0 +1,33 @@
+{
+  "name": "@argszero/dsh-image-target-compat",
+  "description": "Bridge a pre-0.2.3 ImageRequestTarget for third-party image plugins. DSH split the single request byte limit into `maxImageBytes` (hard) plus `imageTargetBytes` (preferred), and `validateTarget()` now rejects the retired `maxBytes` with `Image request maxImageBytes must be a positive integer.` (INVALID_ATTACHMENT_REF, packages/attachment/attachment-local/src/request-image.ts:63). A plugin built against the older line keeps sending `{ width, height, maxBytes }`, so text works while every image request fails, and the message names a field that plugin never wrote. The project documented the migration (docs/upgrade-guide/v0.2.2-rc.5/pi-image-resize-defaults/guide.md), but a stale plugin cannot be fixed from the outside. This plugin shadows `readImageRequest` on the attachment service instance and translates the legacy shape there: `maxImageBytes` takes the old value, and `imageTargetBytes` reuses it when absent (exactly the pre-rename behaviour, nothing is reduced toward a target that did not exist) or keeps a caller-supplied value clamped to the hard limit. Any shape that is wrong for another reason passes through untouched, so the core's own message stays authoritative. `mode: report` counts without changing anything; `mode: off` mounts nothing.",
+  "version": "0.1.0",
+  "publishConfig": { "access": "public" },
+  "type": "module",
+  "main": "lib/index.js",
+  "types": "lib/types/index.d.ts",
+  "exports": {
+    ".": { "types": "./lib/types/index.d.ts", "default": "./lib/index.js" },
+    "./package.json": "./package.json"
+  },
+  "files": ["lib/**/*.js", "lib/types/**/*.d.ts", "cordis.patch.yml", "README.md", "LICENSE"],
+  "license": "MIT",
+  "repository": { "type": "git", "url": "git+https://github.com/argszero/dsh-image-target-compat.git" },
+  "homepage": "https://github.com/argszero/dsh-image-target-compat#readme",
+  "bugs": { "url": "https://github.com/argszero/dsh-image-target-compat/issues" },
+  "keywords": ["cordis", "deepseek-harness", "dsh", "plugin", "attachment", "image", "compat"],
+  "dsh": { "bundle": { "patch": "./cordis.patch.yml" } },
+  "peerDependencies": { "@deepseek-ai/cordis": "^4.2.0" },
+  "devDependencies": {
+    "@deepseek-ai/cordis": "4.2.0",
+    "@types/node": "^24.19.1",
+    "typescript": "^5.9.3"
+  },
+  "scripts": {
+    "build": "tsc",
+    "pretest": "tsc",
+    "test": "node --test \"test/*.spec.mjs\"",
+    "prepublishOnly": "tsc"
+  },
+  "engines": { "node": "^22.19 || >=24" }
+}

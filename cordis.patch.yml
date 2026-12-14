@@ -1,0 +1,21 @@
+# The @argszero/dsh-image-target-compat bundle patch.
+#
+# The 0.2.3 line split one request byte limit into two: `maxBytes` became
+# `maxImageBytes` (hard) plus `imageTargetBytes` (preferred), and
+# `validateTarget()` rejects the retired field with
+# `Image request maxImageBytes must be a positive integer.`
+# (INVALID_ATTACHMENT_REF, attachment-local/src/request-image.ts:63).
+#
+# A third-party image plugin built against the older line still sends
+# `{ width, height, maxBytes }`. Text keeps working, every image request fails,
+# and the message names a field that plugin never wrote.
+#
+# This plugin needs no configuration: it shadows `readImageRequest` on the
+# attachment service and translates the legacy shape there. Mounted, it starts
+# working at the next image request.
+#
+# To count the translated targets without changing anything, set `mode: report`.
+
+- insert:
+    - id: image-target-compat
+      name: '@argszero/dsh-image-target-compat'
